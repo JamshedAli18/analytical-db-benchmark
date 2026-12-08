@@ -1,0 +1,11 @@
+tag=pg_indexes
+sf=1
+runs=3
+timeout_s=60
+date=2026-12-08T17:14:43
+postgres.server_version=19.0
+postgres.shared_buffers=2GB
+postgres.work_mem=128MB
+postgres.effective_cache_size=5GB
+postgres.max_parallel_workers_per_gather=4
+postgres.jit=off

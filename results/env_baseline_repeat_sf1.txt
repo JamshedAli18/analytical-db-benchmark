@@ -1,0 +1,11 @@
+tag=pg_config
+sf=1
+runs=5
+timeout_s=300
+date=2026-12-08T16:42:07
+postgres.server_version=19.0
+postgres.shared_buffers=128MB
+postgres.work_mem=4MB
+postgres.effective_cache_size=4GB
+postgres.max_parallel_workers_per_gather=2
+postgres.jit=off
