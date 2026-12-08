@@ -1,0 +1,7 @@
+tag,sf,query,engine,run,seconds
+check,sf1,q07,postgres,1,1.8207
+check,sf1,q07,duckdb,1,0.0332
+check,sf1,q08,postgres,1,1.3895
+check,sf1,q08,duckdb,1,0.0295
+check,sf1,q09,postgres,1,2.8104
+check,sf1,q09,duckdb,1,0.079
