@@ -1,0 +1,5 @@
+﻿duckdb
+psycopg[binary]
+pandas
+matplotlib
+python-dotenv
