@@ -1,4 +1,3 @@
-@'
 # Analytical Database Benchmark & Data Warehouse
 
 **PostgreSQL 19 (row store) vs DuckDB 2.0 (column store) on TPC-H and on a real NYC taxi data warehouse**
@@ -142,3 +141,94 @@ Same SQL on both engines (`sql/nyc_queries/`), answers in `results/answers/`.
 ---
 
 ## Repository structure
+
+```
+sql/
+  schema_pg.sql            TPC-H tables for PostgreSQL
+  indexes_pg.sql           9 secondary indexes
+  partition_pg.sql         partition lineitem by ship year (unpartition_pg.sql undoes it)
+  mv_pg.sql                materialised view for Q18
+  queries/q01-q22.sql      TPC-H queries
+  dw_schema_pg.sql         NYC star schema for PostgreSQL
+  nyc_queries/b01-b05.sql  business questions
+src/
+  generate_tpch.py   load_postgres.py   benchmark.py   explain_plans.py
+  inspect_nyc.py     etl_nyc.py         dq_nyc.py      dq_diagnose.py     bench_nyc.py
+results/                   timings, environment settings, plans, data quality report, query answers
+figures/                   diagrams and charts used in this README
+```
+
+---
+
+## How to run
+
+**1. Setup**
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate          # Windows
+pip install -r requirements.txt
+```
+
+Create a `.env` file (not committed):
+
+```
+PGHOST=localhost
+PGPORT=5432
+PGUSER=postgres
+PGPASSWORD=your_password
+PGDATABASE=tpch
+```
+
+**2. TPC-H**
+
+```bash
+python src/generate_tpch.py --sf 1
+psql -U postgres -c "CREATE DATABASE tpch;"
+python src/load_postgres.py --sf 1
+python src/benchmark.py --runs 5 --tag baseline
+
+# tuned config: ALTER SYSTEM shared_buffers 2GB, work_mem 128MB, effective_cache_size 5GB,
+# max_parallel_workers_per_gather 4, max_parallel_workers 8, then restart PostgreSQL
+python src/benchmark.py --engines postgres --runs 5 --tag pg_config
+psql -U postgres -d tpch -f sql/indexes_pg.sql
+python src/benchmark.py --engines postgres --runs 3 --timeout 60 --tag pg_indexes
+psql -U postgres -d tpch -f sql/partition_pg.sql
+python src/benchmark.py --engines postgres --runs 3 --timeout 60 --tag pg_partition
+psql -U postgres -d tpch -f sql/unpartition_pg.sql
+psql -U postgres -d tpch -f sql/mv_pg.sql
+python src/explain_plans.py
+
+# scale test
+python src/generate_tpch.py --sf 2
+psql -U postgres -c "CREATE DATABASE tpch_sf2;"
+set PGDATABASE=tpch_sf2           # PowerShell: $env:PGDATABASE = "tpch_sf2"
+python src/load_postgres.py --sf 2
+psql -U postgres -d tpch_sf2 -f sql/indexes_pg.sql
+python src/benchmark.py --sf 2 --runs 3 --timeout 60 --tag scale
+```
+
+**3. NYC taxi warehouse**
+
+Download `yellow_tripdata_2025-01.parquet` to `-03.parquet` and `taxi_zone_lookup.csv` from the [NYC TLC Trip Record Data](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page) page into `data/nyc/`, then:
+
+```bash
+python src/inspect_nyc.py
+python src/etl_nyc.py
+python src/dq_nyc.py
+python src/dq_diagnose.py
+python src/bench_nyc.py
+```
+
+---
+
+## Data sources
+
+- **TPC-H:** generated locally with DuckDB's `tpch` extension (TPC-H is a benchmark of the Transaction Processing Performance Council).
+- **NYC taxi trips:** [NYC Taxi & Limousine Commission Trip Record Data](https://www.nyc.gov/site/tlc/about/tlc-trip-record-data.page), yellow taxi, January-March 2025, and the TLC yellow taxi data dictionary.
+
+Raw and generated data (`data/`) are not included in the repository.
+
+---
+
+**Author:** Jamshed Ali · [github.com/JamshedAli18](https://github.com/JamshedAli18)
