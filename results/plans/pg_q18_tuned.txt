@@ -1,0 +1,51 @@
+Limit  (cost=376696.50..376696.75 rows=100 width=71) (actual time=7907.395..7952.099 rows=57.00 loops=1)
+  Buffers: shared hit=423603, temp read=57347 written=100682
+  ->  Sort  (cost=376696.50..378126.48 rows=571991 width=71) (actual time=7907.384..7952.083 rows=57.00 loops=1)
+        Sort Key: orders.o_totalprice DESC, orders.o_orderdate
+        Sort Method: quicksort  Memory: 29kB
+        Buffers: shared hit=423603, temp read=57347 written=100682
+        ->  HashAggregate  (cost=347685.53..354835.42 rows=571991 width=71) (actual time=7898.988..7951.434 rows=57.00 loops=1)
+              Group Key: customer.c_custkey, orders.o_orderkey
+              Batches: 1  Memory Usage: 16441kB
+              Buffers: shared hit=423597, temp read=57347 written=100682
+              ->  Gather  (cost=202880.87..343395.60 rows=571991 width=44) (actual time=7688.547..7942.849 rows=399.00 loops=1)
+                    Workers Planned: 3
+                    Workers Launched: 3
+                    Buffers: shared hit=423597, temp read=57347 written=100682
+                    ->  Nested Loop  (cost=201880.87..285196.50 rows=184513 width=44) (actual time=7529.248..7639.140 rows=99.75 loops=4)
+                          Buffers: shared hit=423597, temp read=57347 written=100682
+                          ->  Parallel Hash Join  (cost=201880.43..233342.36 rows=46117 width=43) (actual time=7528.201..7634.895 rows=14.25 loops=4)
+                                Hash Cond: (orders.o_custkey = customer.c_custkey)
+                                Buffers: shared hit=423360, temp read=57347 written=100682
+                                ->  Hash Join  (cost=196874.18..228215.05 rows=46117 width=24) (actual time=7512.922..7618.025 rows=14.25 loops=4)
+                                      Hash Cond: (orders.o_orderkey = lineitem_1.l_orderkey)
+                                      Buffers: shared hit=419760, temp read=57347 written=100682
+                                      ->  Parallel Seq Scan on orders  (cost=0.00..30070.71 rows=483871 width=20) (actual time=0.015..76.945 rows=375000.00 loops=4)
+                                            Buffers: shared hit=25232
+                                      ->  Hash  (cost=195087.15..195087.15 rows=142963 width=4) (actual time=7510.127..7510.133 rows=57.00 loops=4)
+                                            Buckets: 262144  Batches: 1  Memory Usage: 2051kB
+                                            Buffers: shared hit=394528, temp read=57347 written=100682
+                                            ->  HashAggregate  (cost=188653.83..195087.15 rows=142963 width=4) (actual time=5821.496..7509.565 rows=57.00 loops=4)
+                                                  Group Key: lineitem_1.l_orderkey
+                                                  Filter: (sum(lineitem_1.l_quantity) > '300'::numeric)
+                                                  Batches: 5  Memory Usage: 262193kB  Disk Usage: 115624kB
+                                                  Rows Removed by Filter: 1499943
+                                                  Buffers: shared hit=394528, temp read=57347 written=100682
+                                                  Worker 0:  Batches: 5  Memory Usage: 262193kB  Disk Usage: 115624kB
+                                                  Worker 1:  Batches: 5  Memory Usage: 262193kB  Disk Usage: 115616kB
+                                                  Worker 2:  Batches: 5  Memory Usage: 262193kB  Disk Usage: 116520kB
+                                                  ->  Seq Scan on lineitem lineitem_1  (cost=0.00..158646.55 rows=6001455 width=9) (actual time=0.808..2970.236 rows=6001215.00 loops=4)
+                                                        Buffers: shared hit=394528
+                                ->  Parallel Hash  (cost=4225.00..4225.00 rows=62500 width=23) (actual time=12.682..12.699 rows=37500.00 loops=4)
+                                      Buckets: 262144  Batches: 1  Memory Usage: 10304kB
+                                      Buffers: shared hit=3600
+                                      ->  Parallel Seq Scan on customer  (cost=0.00..4225.00 rows=62500 width=23) (actual time=0.021..9.178 rows=75000.00 loops=2)
+                                            Buffers: shared hit=3600
+                          ->  Index Scan using lineitem_pkey on lineitem  (cost=0.43..0.98 rows=14 width=9) (actual time=0.255..0.274 rows=7.00 loops=57)
+                                Index Cond: (l_orderkey = orders.o_orderkey)
+                                Index Searches: 57
+                                Buffers: shared hit=237
+Planning:
+  Buffers: shared hit=225
+Planning Time: 4.970 ms
+Execution Time: 7983.158 ms

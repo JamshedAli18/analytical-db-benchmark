@@ -1,0 +1,9 @@
+table,postgres_rows,duckdb_rows,match,pg_load_s,pg_size_mb
+region,5,5,True,0.01,0.0
+nation,25,25,True,0.01,0.0
+supplier,20000,20000,True,0.1,4.1
+customer,300000,300000,True,0.83,62.6
+part,400000,400000,True,0.69,66.8
+partsupp,1600000,1600000,True,3.58,308.0
+orders,3000000,3000000,True,8.25,458.5
+lineitem,11997996,11997996,True,67.17,1797.6

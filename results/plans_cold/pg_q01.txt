@@ -1,0 +1,31 @@
+Finalize GroupAggregate  (cost=170198.33..170202.15 rows=6 width=236) (actual time=1126.952..1130.537 rows=4.00 loops=1)
+  Group Key: l_returnflag, l_linestatus
+  Buffers: shared hit=32 read=98632
+  ->  Gather Merge  (cost=170198.33..170201.21 rows=24 width=236) (actual time=1126.787..1130.329 rows=20.00 loops=1)
+        Workers Planned: 4
+        Workers Launched: 4
+        Buffers: shared hit=32 read=98632
+        ->  Sort  (cost=169198.27..169198.29 rows=6 width=236) (actual time=1062.887..1062.888 rows=4.00 loops=5)
+              Sort Key: l_returnflag, l_linestatus
+              Sort Method: quicksort  Memory: 26kB
+              Buffers: shared hit=32 read=98632
+              Worker 0:  Sort Method: quicksort  Memory: 26kB
+              Worker 1:  Sort Method: quicksort  Memory: 26kB
+              Worker 2:  Sort Method: quicksort  Memory: 26kB
+              Worker 3:  Sort Method: quicksort  Memory: 26kB
+              ->  Partial HashAggregate  (cost=169198.06..169198.20 rows=6 width=236) (actual time=1062.705..1062.736 rows=4.00 loops=5)
+                    Group Key: l_returnflag, l_linestatus
+                    Batches: 1  Memory Usage: 32kB
+                    Buffers: shared read=98632
+                    Worker 0:  Batches: 1  Memory Usage: 32kB
+                    Worker 1:  Batches: 1  Memory Usage: 32kB
+                    Worker 2:  Batches: 1  Memory Usage: 32kB
+                    Worker 3:  Batches: 1  Memory Usage: 32kB
+                    ->  Parallel Seq Scan on lineitem  (cost=0.00..117386.55 rows=1480329 width=25) (actual time=2.268..170.878 rows=1183318.20 loops=5)
+                          Filter: (l_shipdate <= '1998-09-02'::date)
+                          Rows Removed by Filter: 16925
+                          Buffers: shared read=98632
+Planning:
+  Buffers: shared hit=160 read=38
+Planning Time: 22.885 ms
+Execution Time: 1131.880 ms

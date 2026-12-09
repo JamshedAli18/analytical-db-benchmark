@@ -1,0 +1,84 @@
+╭─ Summary ──────────╮
+│ Total Time: 0.175s │
+│ Data Read: 19.9 MB │
+╰────────────────────╯
+╭─ Top N ─────────────────────────────────╮
+│ Top: 100                                │
+│ Order By: o_totalprice DESC,            │
+│           o_orderdate ASC               │
+│ 57 rows                             0µs │
+╰────────────────────┬────────────────────╯
+╭─ Projection ───────┴────────────────────╮
+│ Projections: c_name, c_custkey,         │
+│              o_orderkey, o_orderdate,   │
+│              o_totalprice, finalize(#5) │
+│ 57 rows                             0µs │
+╰────────────────────┬────────────────────╯
+╭─ Projection ───────┴────────────────────╮
+│ Projections: #0, CAST(#1 AS BIGINT),    │
+│              CAST(#2 AS BIGINT), #3,    │
+│              #4, #5                     │
+│ 57 rows                             0µs │
+╰────────────────────┬────────────────────╯
+╭─ Hash Group By ────┴────────────────────╮
+│ Groups: #0, #1, #2, #3, #4              │
+│ Aggregates: combine_aggr(#5)            │
+│ 57 rows                          30.0ms │
+╰────────────────────┬────────────────────╯
+╭─ Projection ───────┴────────────────────╮
+│ Projections: c_name, c_custkey,         │
+│              o_orderkey, o_orderdate,   │
+│              o_totalprice, #3           │
+│ 57 rows                             0µs │
+╰────────────────────┬────────────────────╯
+╭─ Projection ───────┴────────────────────╮
+│ Projections: CAST(#0 AS INTEGER), #1,   │
+│              #2, #3,                    │
+│              CAST(#4 AS INTEGER), #5    │
+│ 57 rows                             0µs │
+╰────────────────────┬────────────────────╯
+╭─ Hash Join ────────┴────────────────────╮
+│ Join Type: INNER                        │
+│ Conditions: o_custkey = c_custkey       │
+│ 57 rows                          20.0ms │
+╰────────────────────┬────────────────────╯
+                     ├───────────────────────────────────────────────────────────────────────────────╮
+╭─ Hash Join ────────┴────────────────────╮                                          ╭─ Table Scan ──┴───────────────╮
+│ Join Type: INNER                        │                                          │ Table: tpch_sf1.main.customer │
+│ Conditions: o_orderkey = #0             │                                          │ Type: Sequential Scan         │
+│ 57 rows                          10.0ms │                                          │ Projections: c_custkey,       │
+╰────────────────────┬────────────────────╯                                          │              c_name           │
+                     ├──────────────────────────────────────────╮                    │ Filters: c_custkey <= 149999  │
+╭─ Table Scan ───────┴────────────────────╮  ╭─ Filter ─────────┴─────────────────╮  │ Row Groups Scanned: 2 / 2     │
+│ Table: tpch_sf1.main.orders             │  │ Expression:                        │  │ 149,999 rows           30.0ms │
+│ Type: Sequential Scan                   │  │ finalize(sum(l_quantity)) > 300.00 │  ╰───────────────────────────────╯
+│ Projections: o_orderkey, o_custkey,     │  │ 57 rows                     70.0ms │
+│              o_orderdate, o_totalprice  │  ╰──────────────────┬─────────────────╯
+│ Filters:                                │  ╭─ Projection ─────┴─────────────────╮
+│ optional: Dynamic Filter (o_totalprice) │  │ Projections: CAST(#0 AS BIGINT),   │
+│ Dynamic Filters:                        │  │              #1                    │
+│ optional: o_orderkey IN PRF(#0),        │  │ 1,500,000 rows                 0µs │
+│ optional: o_custkey IN PRF(c_custkey)   │  ╰──────────────────┬─────────────────╯
+│ Row Groups Scanned: 14 / 14             │  ╭─ Hash Group By ──┴─────────────────╮
+│ 57 rows                         320.0ms │  │ Groups: #0                         │
+╰─────────────────────────────────────────╯  │ Aggregates: sum(#1) EXPORT_STATE   │
+                                             │ 1,500,000 rows               1.12s │
+                                             ╰──────────────────┒┎────────────────╯
+                                             ╭─ Projection ─────┚┖────────────────╮
+                                             │ Projections: l_orderkey,           │
+                                             │              l_quantity            │
+                                             │ 6,001,215 rows                 0µs │
+                                             ╰──────────────────┒┎────────────────╯
+                                             ╭─ Projection ─────┚┖────────────────╮
+                                             │ Projections: CAST(#0 AS INTEGER),  │
+                                             │              #1                    │
+                                             │ 6,001,215 rows              10.0ms │
+                                             ╰──────────────────┒┎────────────────╯
+                                             ╭─ Table Scan ─────┚┖────────────────╮
+                                             │ Table: tpch_sf1.main.lineitem      │
+                                             │ Type: Sequential Scan              │
+                                             │ Projections: l_orderkey,           │
+                                             │              l_quantity            │
+                                             │ Row Groups Scanned: 49 / 49        │
+                                             │ 6,001,215 rows             150.0ms │
+                                             ╰────────────────────────────────────╯

@@ -1,0 +1,63 @@
+Limit  (cost=657659.80..657660.05 rows=100 width=71) (actual time=3165.341..3233.522 rows=57.00 loops=1)
+  Buffers: shared hit=386795, temp read=1875 written=1881
+  ->  Sort  (cost=657659.80..659089.78 rows=571991 width=71) (actual time=3165.339..3233.517 rows=57.00 loops=1)
+        Sort Key: orders.o_totalprice DESC, orders.o_orderdate
+        Sort Method: quicksort  Memory: 29kB
+        Buffers: shared hit=386795, temp read=1875 written=1881
+        ->  GroupAggregate  (cost=482082.56..635798.72 rows=571991 width=71) (actual time=3155.481..3233.372 rows=57.00 loops=1)
+              Group Key: customer.c_custkey, orders.o_orderkey
+              Buffers: shared hit=386795, temp read=1875 written=1881
+              ->  Gather Merge  (cost=482082.56..624358.90 rows=571991 width=44) (actual time=3155.463..3233.270 rows=399.00 loops=1)
+                    Workers Planned: 2
+                    Workers Launched: 2
+                    Buffers: shared hit=386795, temp read=1875 written=1881
+                    ->  Incremental Sort  (cost=481082.53..557336.92 rows=238330 width=44) (actual time=3072.231..3086.340 rows=133.00 loops=3)
+                          Sort Key: customer.c_custkey, orders.o_orderkey
+                          Presorted Key: customer.c_custkey
+                          Full-sort Groups: 3  Sort Method: quicksort  Average Memory: 27kB  Peak Memory: 27kB
+                          Buffers: shared hit=386795, temp read=1875 written=1881
+                          Worker 0:  Full-sort Groups: 3  Sort Method: quicksort  Average Memory: 27kB  Peak Memory: 27kB
+                          Worker 1:  Full-sort Groups: 6  Sort Method: quicksort  Average Memory: 27kB  Peak Memory: 27kB
+                          ->  Nested Loop  (cost=481082.06..549703.62 rows=238330 width=44) (actual time=3066.153..3086.126 rows=133.00 loops=3)
+                                Buffers: shared hit=386729, temp read=1875 written=1881
+                                ->  Merge Join  (cost=481081.63..482725.12 rows=59568 width=43) (actual time=3066.118..3085.747 rows=19.00 loops=3)
+                                      Merge Cond: (orders.o_custkey = customer.c_custkey)
+                                      Buffers: shared hit=386494, temp read=1875 written=1881
+                                      ->  Sort  (cost=460009.17..460158.09 rows=59568 width=24) (actual time=3007.870..3007.877 rows=19.00 loops=3)
+                                            Sort Key: orders.o_custkey
+                                            Sort Method: quicksort  Memory: 25kB
+                                            Buffers: shared hit=375694
+                                            Worker 0:  Sort Method: quicksort  Memory: 25kB
+                                            Worker 1:  Sort Method: quicksort  Memory: 26kB
+                                            ->  Hash Join  (cost=422162.14..455284.76 rows=59568 width=24) (actual time=2932.369..3007.833 rows=19.00 loops=3)
+                                                  Hash Cond: (orders.o_orderkey = lineitem_1.l_orderkey)
+                                                  Buffers: shared hit=375694
+                                                  ->  Parallel Seq Scan on orders  (cost=0.00..31482.00 rows=625000 width=20) (actual time=0.023..51.117 rows=500000.00 loops=3)
+                                                        Buffers: shared hit=25232
+                                                  ->  Hash  (cost=420375.10..420375.10 rows=142963 width=4) (actual time=2927.952..2927.954 rows=57.00 loops=3)
+                                                        Buckets: 262144  Batches: 1  Memory Usage: 2051kB
+                                                        Buffers: shared hit=350462
+                                                        ->  GroupAggregate  (cost=0.43..420375.10 rows=142963 width=4) (actual time=2.740..2927.831 rows=57.00 loops=3)
+                                                              Group Key: lineitem_1.l_orderkey
+                                                              Filter: (sum(lineitem_1.l_quantity) > '300'::numeric)
+                                                              Rows Removed by Filter: 1499943
+                                                              Buffers: shared hit=350462
+                                                              ->  Index Scan using lineitem_pkey on lineitem lineitem_1  (cost=0.43..383934.50 rows=6001455 width=9) (actual time=0.067..1877.652 rows=6001215.00 loops=3)
+                                                                    Index Searches: 3
+                                                                    Buffers: shared hit=350462
+                                      ->  Sort  (cost=21072.45..21447.45 rows=150000 width=23) (actual time=57.501..70.216 rows=148641.33 loops=3)
+                                            Sort Key: customer.c_custkey
+                                            Sort Method: external merge  Disk: 5000kB
+                                            Buffers: shared hit=10800, temp read=1875 written=1881
+                                            Worker 0:  Sort Method: external merge  Disk: 5000kB
+                                            Worker 1:  Sort Method: external merge  Disk: 5000kB
+                                            ->  Seq Scan on customer  (cost=0.00..5100.00 rows=150000 width=23) (actual time=0.773..29.691 rows=150000.00 loops=3)
+                                                  Buffers: shared hit=10800
+                                ->  Index Scan using lineitem_pkey on lineitem  (cost=0.43..0.98 rows=14 width=9) (actual time=0.016..0.018 rows=7.00 loops=57)
+                                      Index Cond: (l_orderkey = orders.o_orderkey)
+                                      Index Searches: 57
+                                      Buffers: shared hit=235
+Planning:
+  Buffers: shared hit=64
+Planning Time: 4.361 ms
+Execution Time: 3243.766 ms

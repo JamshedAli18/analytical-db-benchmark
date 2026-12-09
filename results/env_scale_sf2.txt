@@ -1,0 +1,14 @@
+tag=scale
+sf=2
+runs=3
+timeout_s=60
+date=2026-12-09T09:56:54
+postgres.server_version=19.0
+postgres.shared_buffers=2GB
+postgres.work_mem=128MB
+postgres.effective_cache_size=5GB
+postgres.max_parallel_workers_per_gather=4
+postgres.jit=off
+duckdb.version=2.0.1
+duckdb.threads=12
+duckdb.memory_limit=6.2 GiB

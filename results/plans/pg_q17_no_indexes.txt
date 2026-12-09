@@ -1,0 +1,14 @@
+Aggregate  (cost=1916915.53..1916915.54 rows=1 width=32)
+  ->  Hash Join  (cost=6007.49..1916910.77 rows=1904 width=8)
+        Hash Cond: (lineitem.l_partkey = part.p_partkey)
+        Join Filter: (lineitem.l_quantity < (SubPlan expr_1))
+        ->  Seq Scan on lineitem  (cost=0.00..158646.55 rows=6001455 width=17)
+        ->  Hash  (cost=6005.10..6005.10 rows=191 width=4)
+              ->  Gather  (cost=1000.00..6005.10 rows=191 width=4)
+                    Workers Planned: 2
+                    ->  Parallel Seq Scan on part  (cost=0.00..4986.00 rows=80 width=4)
+                          Filter: (((p_brand)::text = 'Brand#23'::text) AND ((p_container)::text = 'MED BOX'::text))
+        SubPlan expr_1
+          ->  Aggregate  (cost=173650.27..173650.28 rows=1 width=32)
+                ->  Seq Scan on lineitem lineitem_1  (cost=0.00..173650.19 rows=30 width=5)
+                      Filter: (l_partkey = part.p_partkey)

@@ -1,0 +1,35 @@
+Aggregate  (cost=181648.36..181648.37 rows=1 width=32) (actual time=1011.643..1011.763 rows=1.00 loops=1)
+  Buffers: shared hit=307736
+  ->  Hash Join  (cost=6007.49..181643.60 rows=1904 width=8) (actual time=157.445..1011.413 rows=587.00 loops=1)
+        Hash Cond: (lineitem.l_partkey = part.p_partkey)
+        Join Filter: (lineitem.l_quantity < (SubPlan expr_1))
+        Rows Removed by Join Filter: 5501
+        Buffers: shared hit=307736
+        ->  Seq Scan on lineitem  (cost=0.00..158646.55 rows=6001455 width=17) (actual time=0.013..325.647 rows=6001215.00 loops=1)
+              Buffers: shared hit=98632
+        ->  Hash  (cost=6005.10..6005.10 rows=191 width=4) (actual time=150.961..151.078 rows=204.00 loops=1)
+              Buckets: 1024  Batches: 1  Memory Usage: 16kB
+              Buffers: shared hit=3736
+              ->  Gather  (cost=1000.00..6005.10 rows=191 width=4) (actual time=0.617..151.026 rows=204.00 loops=1)
+                    Workers Planned: 2
+                    Workers Launched: 2
+                    Buffers: shared hit=3736
+                    ->  Parallel Seq Scan on part  (cost=0.00..4986.00 rows=80 width=4) (actual time=0.118..7.267 rows=68.00 loops=3)
+                          Filter: (((p_brand)::text = 'Brand#23'::text) AND ((p_container)::text = 'MED BOX'::text))
+                          Rows Removed by Filter: 66599
+                          Buffers: shared hit=3736
+        SubPlan expr_1
+          ->  Aggregate  (cost=123.55..123.56 rows=1 width=32) (actual time=0.036..0.036 rows=1.00 loops=6088)
+                Buffers: shared hit=205368
+                ->  Bitmap Heap Scan on lineitem lineitem_1  (cost=4.67..123.47 rows=30 width=5) (actual time=0.012..0.031 rows=30.72 loops=6088)
+                      Recheck Cond: (l_partkey = part.p_partkey)
+                      Heap Blocks: exact=186943
+                      Buffers: shared hit=205368
+                      ->  Bitmap Index Scan on idx_lineitem_part_supp  (cost=0.00..4.66 rows=30 width=0) (actual time=0.009..0.009 rows=30.72 loops=6088)
+                            Index Cond: (l_partkey = part.p_partkey)
+                            Index Searches: 6088
+                            Buffers: shared hit=18425
+Planning:
+  Buffers: shared hit=135
+Planning Time: 3.560 ms
+Execution Time: 1012.100 ms

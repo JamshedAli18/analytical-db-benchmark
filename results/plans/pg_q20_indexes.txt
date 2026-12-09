@@ -1,0 +1,49 @@
+Sort  (cost=97361.02..97361.28 rows=106 width=44) (actual time=229.644..229.652 rows=186.00 loops=1)
+  Sort Key: supplier.s_name
+  Sort Method: quicksort  Memory: 36kB
+  Buffers: shared hit=101909
+  ->  Hash Right Semi Join  (cost=240.36..97357.45 rows=106 width=44) (actual time=2.612..229.330 rows=186.00 loops=1)
+        Hash Cond: (partsupp.ps_suppkey = supplier.s_suppkey)
+        Buffers: shared hit=101909
+        ->  Nested Loop  (cost=0.42..97106.46 rows=2663 width=4) (actual time=0.048..227.862 rows=5833.00 loops=1)
+              Buffers: shared hit=101722
+              ->  Seq Scan on part  (cost=0.00..6236.00 rows=2020 width=4) (actual time=0.013..13.580 rows=2127.00 loops=1)
+                    Filter: ((p_name)::text ~~ 'forest%'::text)
+                    Rows Removed by Filter: 197873
+                    Buffers: shared hit=3736
+              ->  Index Scan using partsupp_pkey on partsupp  (cost=0.42..44.98 rows=1 width=8) (actual time=0.082..0.100 rows=2.74 loops=2127)
+                    Index Cond: (ps_partkey = part.p_partkey)
+                    Filter: ((ps_availqty)::numeric > (SubPlan expr_1))
+                    Rows Removed by Filter: 1
+                    Index Searches: 2127
+                    Buffers: shared hit=97986
+                    SubPlan expr_1
+                      ->  Aggregate  (cost=8.46..8.47 rows=1 width=32) (actual time=0.007..0.007 rows=1.00 loops=8508)
+                            Buffers: shared hit=89353
+                            ->  Index Scan using idx_lineitem_part_supp on lineitem  (cost=0.43..8.46 rows=1 width=5) (actual time=0.005..0.007 rows=1.14 loops=8508)
+                                  Index Cond: ((l_partkey = partsupp.ps_partkey) AND (l_suppkey = partsupp.ps_suppkey))
+                                  Filter: ((l_shipdate >= '1994-01-01'::date) AND (l_shipdate < '1995-01-01'::date))
+                                  Rows Removed by Filter: 6
+                                  Index Searches: 8508
+                                  Buffers: shared hit=89353
+        ->  Hash  (cost=234.94..234.94 rows=400 width=48) (actual time=0.535..0.538 rows=412.00 loops=1)
+              Buckets: 1024  Batches: 1  Memory Usage: 42kB
+              Buffers: shared hit=187
+              ->  Nested Loop  (cost=7.38..234.94 rows=400 width=48) (actual time=0.067..0.482 rows=412.00 loops=1)
+                    Buffers: shared hit=187
+                    ->  Seq Scan on nation  (cost=0.00..1.31 rows=1 width=4) (actual time=0.005..0.007 rows=1.00 loops=1)
+                          Filter: ((n_name)::text = 'CANADA'::text)
+                          Rows Removed by Filter: 24
+                          Buffers: shared hit=1
+                    ->  Bitmap Heap Scan on supplier  (cost=7.38..229.63 rows=400 width=52) (actual time=0.061..0.452 rows=412.00 loops=1)
+                          Recheck Cond: (s_nationkey = nation.n_nationkey)
+                          Heap Blocks: exact=184
+                          Buffers: shared hit=186
+                          ->  Bitmap Index Scan on idx_supplier_nationkey  (cost=0.00..7.29 rows=400 width=0) (actual time=0.039..0.039 rows=412.00 loops=1)
+                                Index Cond: (s_nationkey = nation.n_nationkey)
+                                Index Searches: 1
+                                Buffers: shared hit=2
+Planning:
+  Buffers: shared hit=242
+Planning Time: 6.453 ms
+Execution Time: 229.837 ms
