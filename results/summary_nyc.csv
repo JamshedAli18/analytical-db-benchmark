@@ -1,0 +1,6 @@
+query,title,pg_median_s,duck_median_s,speedup,results_match,rows
+b01,B1: Trips and revenue by month and payment type,0.8859,0.0692,12.8,True,16
+b02,B2: Top 10 busiest pickup zone and hour combinations,0.7337,0.0863,8.5,True,10
+b03,B3: Congestion relief zone fee by month and pickup borough,1.1164,0.1027,10.9,True,24
+b04,"B4: Credit-card tip rate by pickup borough, weekday vs weekend",1.5324,0.0759,20.2,True,16
+b05,"B5: Airport pickups (JFK, LaGuardia, Newark) by month",0.6938,0.047,14.7,True,9

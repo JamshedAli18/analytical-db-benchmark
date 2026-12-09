@@ -1,0 +1,17 @@
+borough,day_type,trips,tip_rate_pct
+Bronx,weekday,14678,0.75
+Bronx,weekend,3776,1.51
+Brooklyn,weekday,53861,3.97
+Brooklyn,weekend,17587,8.85
+EWR,weekday,612,12.36
+EWR,weekend,324,11.08
+Manhattan,weekday,4885017,24.33
+Manhattan,weekend,1876804,23.47
+N/A,weekday,1928,12.3
+N/A,weekend,936,11.41
+Queens,weekday,444762,20.34
+Queens,weekend,165639,19.88
+Staten Island,weekday,36,15.57
+Staten Island,weekend,23,19.91
+Unknown,weekday,13161,22.71
+Unknown,weekend,5199,21.97

@@ -1,0 +1,25 @@
+month,month_name,borough,trips,charged_trips,pct_charged,fee_collected
+1,January,Manhattan,3089133,2132618,69.0,1594895.25
+1,January,Queens,294909,96726,32.8,72210.75
+1,January,Brooklyn,66026,11408,17.3,8547.00
+1,January,Unknown,8141,4493,55.2,3366.75
+1,January,Bronx,14713,1091,7.4,817.50
+1,January,N/A,1376,61,4.4,45.75
+1,January,Staten Island,254,32,12.6,24.00
+1,January,EWR,377,11,2.9,8.25
+2,February,Manhattan,3158731,2471495,78.2,1827882.25
+2,February,Queens,291080,103262,35.5,75346.25
+2,February,Brooklyn,96760,19088,19.7,14263.75
+2,February,Unknown,7469,4521,60.5,3365.25
+2,February,Bronx,21442,1683,7.8,1260.00
+2,February,N/A,1162,63,5.4,44.25
+2,February,Staten Island,304,44,14.5,33.00
+2,February,EWR,314,13,4.1,9.75
+3,March,Manhattan,3578776,2840320,79.4,2097820.50
+3,March,Queens,378872,137298,36.2,100190.50
+3,March,Brooklyn,143073,26773,18.7,20005.75
+3,March,Unknown,7686,4585,59.7,3413.25
+3,March,Bronx,34172,2674,7.8,2001.75
+3,March,Staten Island,429,64,14.9,47.25
+3,March,N/A,1546,55,3.6,39.00
+3,March,EWR,365,9,2.5,6.75

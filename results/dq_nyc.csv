@@ -1,0 +1,21 @@
+category,check,rows,pct_of_fact,expectation
+uniqueness,duplicate trip_id,0,0.0,0
+completeness,NULL in any key column,0,0.0,0
+completeness,passenger_count NULL,2263061,20.2111,Flex Fare trips only
+consistency,passenger_count NULL but not Flex Fare,0,0.0,~0
+consistency,Flex Fare with passenger_count present,0,0.0,~0
+consistency,total_amount != sum of components (> $0.01),3773861,33.7039,small
+validity,passenger_count = 0,69120,0.6173,info
+validity,passenger_count > 6,47,0.0004,~0
+validity,zero distance (flagged),294374,2.629,"flagged, kept"
+validity,duration < 1 minute,145543,1.2998,info
+validity,duration > 3 hours,4177,0.0373,small
+validity,adjustment: negative fare or total (flagged),536526,4.7916,"flagged, kept"
+validity,fare_amount > $500,109,0.001,~0
+validity,tip > fare (fare > 0),12841,0.1147,small
+business rule,cbd_congestion_fee charged before 5 Jan 2025,400,0.0036,0
+business rule,airport_fee on non-JFK/LGA pickups,24878,0.2222,0
+rejected in ETL,distance over 100 miles,546,0.0049,removed
+rejected in ETL,dropoff before pickup,298,0.0027,removed
+rejected in ETL,duration over 24 hours,47,0.0004,removed
+rejected in ETL,pickup outside Jan-Mar 2025,25,0.0002,removed

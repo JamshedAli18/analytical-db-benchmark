@@ -1,0 +1,17 @@
+month,month_name,payment_type_name,trips,revenue,avg_total
+1,January,Credit card,2444369,68628323.27,28.08
+1,January,Flex Fare trip,539918,10843194.51,20.08
+1,January,Cash,390389,8478305.50,21.72
+1,January,Dispute,76479,885148.79,11.57
+1,January,No charge,23773,146104.99,6.15
+1,January,Unknown,1,0.00,0.0
+2,February,Credit card,2336148,65288415.19,27.95
+2,February,Flex Fare trip,806718,16627416.97,20.61
+2,February,Cash,339454,7262405.81,21.39
+2,February,Dispute,73093,65578.27,0.9
+2,February,No charge,21849,282597.81,12.93
+3,March,Credit card,2704101,79133870.60,29.26
+3,March,Flex Fare trip,916425,20515994.79,22.39
+3,March,Cash,405812,8837136.23,21.78
+3,March,Dispute,91657,130643.29,1.43
+3,March,No charge,26924,188427.08,7.0

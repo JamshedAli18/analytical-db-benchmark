@@ -1,0 +1,10 @@
+airport,month,month_name,trips,avg_total,avg_miles,avg_minutes
+JFK Airport,1,January,137480,80.34,15.32,38.1
+JFK Airport,2,February,117547,80.39,15.31,39.3
+JFK Airport,3,March,151607,81.73,15.44,42.1
+LaGuardia Airport,1,January,87397,76.59,9.52,27.2
+LaGuardia Airport,2,February,82761,66.99,9.5,28.0
+LaGuardia Airport,3,March,105829,68.22,9.54,28.9
+Newark Airport,1,January,367,98.27,0.92,2.3
+Newark Airport,2,February,310,100.07,1.0,3.0
+Newark Airport,3,March,352,103.31,0.69,1.6
